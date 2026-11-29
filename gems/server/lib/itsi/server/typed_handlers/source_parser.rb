@@ -50,7 +50,7 @@ module Itsi
 
           [requireds.length, keywords]
         rescue StandardError
-          [proc.parameters.select { |p| p == :req }&.length || 0, {}]
+          [proc.parameters.count { |kind,| kind == :req }, {}]
         end
       end
     end
