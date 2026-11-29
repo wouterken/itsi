@@ -1,3 +1,8 @@
+## [Unreleased]
+- Allow Prism 2.x: the `itsi-server` gem now accepts `prism >= 1.4, < 3.0` (was `~> 1.4`), so Itsi can coexist in a bundle with Prism-2-only gems such as recent Solargraph releases instead of being backtracked to ancient Itsi versions.
+- Fix the typed-endpoint handler source-extraction fallback, which counted zero required arguments because it compared `[kind, name]` pairs from `Proc#parameters` against `:req`.
+- Drop the `ruby-lsp` development dependency from the server gem; current releases pin `prism < 2.0` and would hold the gem's development bundle back to Prism 1.x.
+
 ## [0.2.27] - 2026-06-18
 - Add `HTTP-01` ACME validation support alongside `TLS-ALPN-01`, including fallback-friendly deployments behind proxies and CDNs when an HTTP listener is reachable.
 - Add runtime TLS domain registration APIs so Ruby code can enroll and remove ACME-managed domains without restarting Itsi.
