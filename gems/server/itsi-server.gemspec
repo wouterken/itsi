@@ -39,11 +39,13 @@ Gem::Specification.new do |spec|
   spec.extensions = ["ext/itsi_server/extconf.rb"]
 
   spec.add_dependency "json", "~> 2"
-  spec.add_dependency 'prism', '~> 1.4'
+  spec.add_dependency 'prism', '>= 1.4', '< 3.0'
   spec.add_dependency "rack", ">= 1.6"
   spec.add_dependency "rb_sys", "~> 0.9.91"
 
-  spec.add_development_dependency "ruby-lsp"
+  # ruby-lsp is intentionally not a development dependency: current releases
+  # pin prism < 2.0, which would hold this gem's dev bundle (and CI) back to
+  # prism 1.x. Install ruby-lsp from the editor side if wanted.
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html
 end

@@ -40,6 +40,5 @@ end
 
 group :tools do
   gem 'debug'
-  gem 'ruby-lsp'
   gem 'solargraph'
 end
