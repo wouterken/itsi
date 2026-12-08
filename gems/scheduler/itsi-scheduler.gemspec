@@ -36,7 +36,9 @@ Gem::Specification.new do |spec|
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
-  spec.extensions = ["./ext/itsi_scheduler/extconf.rb"]
+  extension = "ext/itsi_scheduler/extconf.rb"
+  extension = "../../crates/itsi_scheduler/extconf.rb" unless File.exist?(File.join(__dir__, extension))
+  spec.extensions = [extension]
 
   # Uncomment to register a new dependency of your gem
   # spec.add_dependency "example-gem", "~> 1.0"
