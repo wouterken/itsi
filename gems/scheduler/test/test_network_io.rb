@@ -7,6 +7,65 @@ require "timeout"
 class TestNetworkIO < Minitest::Test
   include Itsi::Scheduler::TestHelper
 
+  def test_wait_can_be_registered_again_after_timeout
+    reader, writer = Socket.pair(:UNIX, :STREAM, 0)
+    results = []
+
+    with_scheduler do
+      Fiber.schedule do
+        results << !!reader.wait_readable(0.02)
+        results << !!reader.wait_readable(0.5)
+      end
+      Fiber.schedule do
+        sleep 0.1
+        writer.write("x")
+      end
+    end
+
+    assert_equal [false, true], results
+  ensure
+    reader&.close
+    writer&.close
+  end
+
+  def test_queued_timeout_does_not_remove_first_waiter
+    reader, writer = Socket.pair(:UNIX, :STREAM, 0)
+    results = {}
+
+    with_scheduler do
+      Fiber.schedule { results[:first] = !!reader.wait_readable(0.5) }
+      Fiber.schedule { results[:second] = !!reader.wait_readable(0.02) }
+      Fiber.schedule do
+        sleep 0.1
+        writer.write("x")
+      end
+    end
+
+    assert_equal({ second: false, first: true }, results)
+  ensure
+    reader&.close
+    writer&.close
+  end
+
+  def test_first_timeout_preserves_queued_waiter
+    reader, writer = Socket.pair(:UNIX, :STREAM, 0)
+    results = {}
+
+    with_scheduler do
+      Fiber.schedule { results[:first] = !!reader.wait_readable(0.02) }
+      Fiber.schedule { results[:second] = !!reader.wait_readable(0.5) }
+      Fiber.schedule do
+        sleep 0.1
+        writer.write("x")
+      end
+    end
+
+    assert_equal({ first: false, second: true }, results)
+  ensure
+    reader&.close
+    writer&.close
+  end
+
   def test_tcp_echo
     message = "Hello, Itsi!"
     response = nil
