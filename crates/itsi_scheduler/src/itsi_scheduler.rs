@@ -127,12 +127,16 @@ impl ItsiScheduler {
             return Ok(());
         };
 
+        self.remove_waiter_from_registry(&mut waiter)
+    }
+
+    fn remove_waiter_from_registry(&self, waiter: &mut IoWaiter) -> MagnusResult<()> {
         let mut registry = self.registry.lock();
         let Some(queue) = registry.get_mut(&waiter.fd) else {
             return Ok(());
         };
 
-        let Some(position) = queue.iter().position(|entry| entry.token == token) else {
+        let Some(position) = queue.iter().position(|entry| entry.token == waiter.token) else {
             return Ok(());
         };
 
@@ -140,7 +144,7 @@ impl ItsiScheduler {
             self.poll
                 .lock()
                 .registry()
-                .deregister(&mut waiter)
+                .deregister(waiter)
                 .map_err(|_| {
                     ItsiError::ArgumentError("Failed to deregister".to_string())
                 })?;
@@ -339,26 +343,8 @@ impl ItsiScheduler {
             while let Some(timer) = timers.peek() {
                 if timer.is_due() {
                     due_fibers.get_or_insert_default().push(timer.token.0);
-                    if let Some(waiter) = io_waiters.remove(&timer.token) {
-                        let mut binding = self.registry.lock();
-                        // Pop the current item for the current waiter off the queue
-                        let queue = binding.get_mut(&waiter.fd).unwrap();
-                        queue.pop_front();
-
-                        if let Some(head) = queue.get_mut(0) {
-                            // Register the next item in the queue if there is one.
-                            let interest = build_interest(head.readiness)?;
-                            self.poll
-                                .lock()
-                                .registry()
-                                .register(head, head.token, interest)
-                                .map_err(|_| {
-                                    ItsiError::ArgumentError("Failed to deregister".to_string())
-                                })?;
-                        } else {
-                            // Otherwise we drop the queue altogether.
-                            binding.remove(&waiter.fd);
-                        }
+                    if let Some(mut waiter) = io_waiters.remove(&timer.token) {
+                        self.remove_waiter_from_registry(&mut waiter)?;
                     }
                     timers.pop();
                 } else {
