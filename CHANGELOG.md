@@ -1,3 +1,6 @@
+## [Unreleased]
+- Fix fiber scheduler I/O timeout cleanup to deregister timed-out descriptors and preserve other waiters on the same descriptor.
+
 ## [0.2.27] - 2026-06-18
 - Add `HTTP-01` ACME validation support alongside `TLS-ALPN-01`, including fallback-friendly deployments behind proxies and CDNs when an HTTP listener is reachable.
 - Add runtime TLS domain registration APIs so Ruby code can enroll and remove ACME-managed domains without restarting Itsi.
